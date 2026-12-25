@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Une introduction &agrave; hrcentral</title>
+<style>
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy: #1a2744;
+    --teal: #2a8f8f;
+    --teal-light: #3bbfbf;
+    --slate: #4a5568;
+    --warm-gray: #6b7280;
+    --light-gray: #f1f5f9;
+    --bg: #fafbfd;
+    --white: #ffffff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --rose: #e11d48;
+    --rose-soft: #fff1f2;
+    --cyan: #0891b2;
+    --cyan-soft: #ecfeff;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Layout: sidebar + main ── */
+  .layout { display: flex; width: 100%; height: 100%; }
+
+  .sidebar {
+    width: 180px; min-width: 180px;
+    height: 100%; overflow-y: auto; overflow-x: hidden;
+    background: #1e293b;
+    border-right: 1px solid #334155;
+    padding: 10px 8px;
+    display: flex; flex-direction: column; gap: 6px;
+    z-index: 200;
+    scrollbar-width: thin;
+    scrollbar-color: #475569 #1e293b;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: #1e293b; }
+  .sidebar::-webkit-scrollbar-thumb { background: #475569; border-radius: 2px; }
+
+  .thumb {
+    position: relative;
+    width: 100%; aspect-ratio: 16/10;
+    border-radius: 4px; cursor: pointer;
+    border: 2px solid transparent;
+    overflow: hidden;
+    background: var(--bg);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    flex-shrink: 0;
+  }
+  .thumb:hover { border-color: rgba(42, 143, 143, 0.5); }
+  .thumb.active { border-color: var(--teal); box-shadow: 0 0 8px rgba(42, 143, 143, 0.4); }
+  .thumb.breathing-thumb { background: var(--bg); }
+  .thumb.section-thumb { background: linear-gradient(135deg, var(--navy) 0%, #2d3f5e 100%); }
+
+  .thumb-inner {
+    position: absolute; inset: 0;
+    transform-origin: top left;
+    pointer-events: none;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 4px;
+  }
+
+  .thumb-label {
+    font-size: 6.5px; font-weight: 600;
+    color: var(--navy); text-align: center;
+    line-height: 1.2; overflow: hidden;
+    max-height: 100%;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+  }
+  .thumb.section-thumb .thumb-label { color: var(--white); }
+  .thumb.breathing-thumb .thumb-label { color: var(--teal); opacity: 0.4; font-size: 7px; }
+
+  .thumb-num {
+    position: absolute; bottom: 2px; right: 4px;
+    font-size: 6px; color: var(--warm-gray); opacity: 0.6;
+  }
+
+  .main-area { flex: 1; position: relative; height: 100%; overflow: hidden; }
+
+  .deck { position: relative; width: 100%; height: 100%; }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 5vh 6vw;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    pointer-events: none;
+  }
+  .slide.active { opacity: 1; pointer-events: auto; }
+
+  .logo {
+    font-size: clamp(0.85rem, 1.4vw, 1.15rem);
+    font-weight: 600; letter-spacing: 0.08em;
+    color: var(--teal); text-transform: uppercase;
+    margin-bottom: 1.5vh;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 700; line-height: 1.15;
+    text-align: center; color: var(--navy);
+    margin-bottom: 2vh; max-width: 900px;
+  }
+
+  h2 {
+    font-size: clamp(1.2rem, 2.4vw, 2rem);
+    font-weight: 600; line-height: 1.25;
+    text-align: center; color: var(--navy);
+    margin-bottom: 1.5vh; max-width: 850px;
+  }
+
+  .subtitle {
+    font-size: clamp(0.82rem, 1.3vw, 1.1rem);
+    font-weight: 300; line-height: 1.6;
+    text-align: center; color: var(--slate);
+    max-width: 720px;
+  }
+
+  .highlight { color: var(--teal); font-weight: 500; }
+
+  .slide .fade-in {
+    opacity: 0; transform: translateY(18px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .slide.active .fade-in { opacity: 1; transform: translateY(0); }
+  .slide.active .fade-in:nth-child(1) { transition-delay: 0.3s; }
+  .slide.active .fade-in:nth-child(2) { transition-delay: 0.7s; }
+  .slide.active .fade-in:nth-child(3) { transition-delay: 1.1s; }
+  .slide.active .fade-in:nth-child(4) { transition-delay: 1.5s; }
+  .slide.active .fade-in:nth-child(5) { transition-delay: 1.9s; }
+  .slide.active .fade-in:nth-child(6) { transition-delay: 2.3s; }
+
+  .divider {
+    width: 60px; height: 3px;
+    background: var(--teal);
+    border-radius: 2px; margin: 1.5vh 0;
+  }
+
+  /* ── Section slides ── */
+  .section-slide {
+    background: linear-gradient(135deg, var(--navy) 0%, #2d3f5e 100%);
+  }
+  .section-slide h2 { color: var(--white); }
+  .section-slide .subtitle { color: rgba(255,255,255,0.6); }
+  .section-slide .logo { color: var(--teal-light); }
+  .section-slide .divider { background: var(--teal-light); }
+
+  /* ── Quote ── */
+  .quote {
+    font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+    font-weight: 300; font-style: italic; line-height: 1.5;
+    text-align: center; color: var(--navy); max-width: 750px;
+  }
+
+  /* ── Stat cards ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1.5vw; max-width: 1000px; width: 100%; margin-top: 1.5vh;
+  }
+
+  .stat {
+    background: var(--white);
+    border: 1px solid rgba(42, 143, 143, 0.15);
+    border-radius: 12px; padding: 2vh 1.2vw;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(26, 39, 68, 0.04);
+  }
+
+  .stat-num {
+    font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+    font-weight: 700; color: var(--teal);
+    line-height: 1; margin-bottom: 0.5vh;
+  }
+  .stat-num.red { color: var(--red); }
+  .stat-num.amber { color: var(--amber); }
+  .stat-num.green { color: var(--green); }
+  .stat-num.navy { color: var(--navy); }
+
+  .stat-label {
+    font-size: clamp(0.68rem, 0.9vw, 0.82rem);
+    color: var(--warm-gray); line-height: 1.4;
+  }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-block;
+    padding: 0.2em 0.6em;
+    border-radius: 4px;
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+  }
+  .badge-financial { background: #dbeafe; color: #1e40af; }
+  .badge-data { background: #fef3c7; color: #92400e; }
+  .badge-compliance { background: #fce7f3; color: #9d174d; }
+  .badge-operational { background: #d1fae5; color: #065f46; }
+  .badge-confirmed { background: var(--green-soft); color: var(--green); }
+  .badge-not-observed { background: var(--light-gray); color: var(--warm-gray); }
+  .badge-teal { background: #ccfbf1; color: #0f766e; }
+  .badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+  /* ── Impact list ── */
+  .impacts {
+    list-style: none; max-width: 800px; width: 100%; margin-top: 1vh;
+  }
+  .impacts li {
+    font-size: clamp(0.78rem, 1.15vw, 0.98rem);
+    line-height: 1.6; color: var(--navy);
+    padding: 0.5vh 0;
+    border-bottom: 1px solid rgba(42, 143, 143, 0.08);
+    display: flex; align-items: baseline; gap: 0.7rem;
+  }
+  .impacts li:last-child { border-bottom: none; }
+
+  .bullet {
+    display: inline-block; width: 7px; height: 7px; min-width: 7px;
+    border-radius: 50%; margin-top: 0.45em;
+  }
+  .bullet.teal { background: var(--teal); }
+  .bullet.red { background: var(--red); }
+  .bullet.amber { background: var(--amber); }
+  .bullet.green { background: var(--green); }
+  .bullet.purple { background: var(--purple); }
+  .bullet.indigo { background: var(--indigo); }
+
+  /* ── Comparison cards ── */
+  .compare {
+    display: flex; gap: 2vw; max-width: 960px; width: 100%; margin-top: 1.5vh;
+  }
+
+  .compare-card {
+    flex: 1; border-radius: 12px; padding: 2vh 1.5vw;
+    box-shadow: 0 2px 12px rgba(26, 39, 68, 0.04);
+  }
+  .compare-card.west { background: #eff6ff; border: 1px solid #bfdbfe; }
+  .compare-card.east { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .compare-card.engine { background: var(--indigo-soft); border: 1px solid #c7d2fe; }
+  .compare-card.domain { background: var(--amber-soft); border: 1px solid #fde68a; }
+  .compare-card.warn { background: var(--red-soft); border: 1px solid #fecaca; }
+  .compare-card.neutral { background: var(--light-gray); border: 1px solid #cbd5e1; }
+  .compare-card.good { background: var(--green-soft); border: 1px solid #bbf7d0; }
+  .compare-card.purple { background: var(--purple-soft); border: 1px solid #c4b5fd; }
+  .compare-card.cyan { background: var(--cyan-soft); border: 1px solid #a5f3fc; }
+
+  .compare-title {
+    font-size: clamp(0.82rem, 1.1vw, 0.98rem);
+    font-weight: 600; margin-bottom: 0.6vh;
+  }
+  .compare-card.west .compare-title { color: #1e40af; }
+  .compare-card.east .compare-title { color: #166534; }
+  .compare-card.engine .compare-title { color: #3730a3; }
+  .compare-card.domain .compare-title { color: #92400e; }
+  .compare-card.warn .compare-title { color: #991b1b; }
+  .compare-card.neutral .compare-title { color: var(--navy); }
+  .compare-card.good .compare-title { color: #166534; }
+  .compare-card.purple .compare-title { color: #5b21b6; }
+  .compare-card.cyan .compare-title { color: #155e75; }
+
+  .compare-text {
+    font-size: clamp(0.72rem, 0.95vw, 0.85rem);
+    color: var(--slate); line-height: 1.5;
+  }
+  .compare-text strong { color: var(--navy); }
+
+  /* ── Data table ── */
+  .data-table {
+    width: 100%; max-width: 960px; margin-top: 1.5vh;
+    border-collapse: collapse;
+    font-size: clamp(0.68rem, 0.92vw, 0.84rem);
+  }
+  .data-table th {
+    background: var(--light-gray);
+    font-weight: 600; text-align: left;
+    padding: 0.8vh 1vw;
+    border-bottom: 2px solid #cbd5e1;
+    color: var(--navy); white-space: nowrap;
+  }
+  .data-table th.right, .data-table td.right { text-align: right; }
+  .data-table td {
+    padding: 0.6vh 1vw;
+    border-bottom: 1px solid var(--light-gray);
+    vertical-align: top;
+  }
+  .data-table td.mono {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.9em;
+  }
+  .data-table tr:nth-child(even) { background: #f8fafc; }
+
+  /* ── Card grid ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1.5vw; max-width: 960px; width: 100%; margin-top: 1.5vh;
+  }
+
+  .card {
+    background: var(--white); border-radius: 12px;
+    padding: 2vh 1.5vw; text-align: center;
+    border: 1px solid rgba(42, 143, 143, 0.15);
+    box-shadow: 0 2px 12px rgba(26, 39, 68, 0.04);
+  }
+
+  .card-title {
+    font-size: clamp(0.78rem, 1.05vw, 0.92rem);
+    font-weight: 600; color: var(--navy); margin-bottom: 0.3vh;
+  }
+  .card-desc {
+    font-size: clamp(0.68rem, 0.88vw, 0.8rem);
+    color: var(--warm-gray); line-height: 1.45;
+  }
+
+  /* ── Flow diagram ── */
+  .flow {
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 1.2vw; margin-top: 1.5vh;
+  }
+  .flow-box {
+    background: var(--white); border: 2px solid var(--teal);
+    border-radius: 10px; padding: 1.2vh 1.5vw;
+    font-weight: 600; font-size: clamp(0.75rem, 1vw, 0.9rem);
+    color: var(--navy); text-align: center; min-width: 90px;
+  }
+  .flow-box.filled { background: var(--navy); border-color: var(--navy); color: var(--white); }
+  .flow-box.teal-filled { background: var(--teal); border-color: var(--teal); color: var(--white); }
+  .flow-box.amber-border { border-color: var(--amber); }
+  .flow-box.red-border { border-color: var(--red); }
+  .flow-box.purple-border { border-color: var(--purple); }
+  .flow-box.green-border { border-color: var(--green); }
+  .flow-arrow {
+    font-size: clamp(1rem, 1.6vw, 1.4rem);
+    color: var(--teal); font-weight: 300;
+  }
+  .flow-arrow-up {
+    font-size: clamp(1rem, 1.6vw, 1.4rem);
+    color: var(--teal); font-weight: 300;
+  }
+
+  /* ── Horizontal bar chart ── */
+  .h-bar-chart {
+    width: 100%; max-width: 800px; margin-top: 1.5vh;
+  }
+  .h-bar-row {
+    display: flex; align-items: center; gap: 1vw;
+    margin-bottom: 0.8vh;
+  }
+  .h-bar-label {
+    font-size: clamp(0.68rem, 0.88vw, 0.8rem);
+    font-weight: 500; color: var(--navy);
+    min-width: 100px; text-align: right;
+  }
+  .h-bar-track {
+    flex: 1; height: 22px; background: var(--light-gray);
+    border-radius: 4px; overflow: hidden; position: relative;
+  }
+  .h-bar-fill {
+    height: 100%; border-radius: 4px;
+    transition: width 1.5s ease;
+  }
+  .h-bar-fill.teal { background: var(--teal); }
+  .h-bar-fill.navy { background: var(--navy); }
+  .h-bar-fill.amber { background: var(--amber); }
+  .h-bar-fill.red { background: var(--red); }
+  .h-bar-fill.green { background: var(--green); }
+  .h-bar-fill.slate { background: #94a3b8; }
+  .h-bar-fill.purple { background: var(--purple); }
+  .h-bar-value {
+    font-size: clamp(0.65rem, 0.82vw, 0.75rem);
+    color: var(--warm-gray); min-width: 90px;
+  }
+
+  /* ── Callout box ── */
+  .callout {
+    max-width: 800px; width: 100%;
+    padding: 1.8vh 2vw;
+    border-radius: 10px; margin-top: 1.5vh;
+    font-size: clamp(0.75rem, 1vw, 0.9rem);
+    line-height: 1.55;
+  }
+  .callout.info { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e40af; }
+  .callout.warn { background: var(--amber-soft); border-left: 4px solid var(--amber); color: #92400e; }
+  .callout.danger { background: var(--red-soft); border-left: 4px solid var(--red); color: #991b1b; }
+  .callout.neutral { background: var(--light-gray); border-left: 4px solid #94a3b8; color: var(--slate); }
+  .callout.teal { background: #ccfbf1; border-left: 4px solid var(--teal); color: #0f766e; }
+
+  /* ── Priority action items ── */
+  .action-list {
+    list-style: none; max-width: 800px; width: 100%; margin-top: 1vh;
+  }
+  .action-list li {
+    display: flex; align-items: flex-start; gap: 0.8rem;
+    padding: 0.8vh 0; border-bottom: 1px solid rgba(0,0,0,0.05);
+    font-size: clamp(0.75rem, 1.05vw, 0.92rem);
+    line-height: 1.5; color: var(--navy);
+  }
+  .action-list li:last-child { border-bottom: none; }
+  .action-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; min-width: 22px;
+    border-radius: 50%; font-size: 0.72rem; font-weight: 700;
+    color: white; margin-top: 0.15em;
+  }
+  .action-num.red { background: var(--red); }
+  .action-num.amber { background: var(--amber); }
+  .action-num.teal { background: var(--teal); }
+
+  /* ── Two-column layout ── */
+  .two-col {
+    display: flex; gap: 3vw; max-width: 960px; width: 100%; margin-top: 1.5vh;
+    align-items: flex-start;
+  }
+  .two-col .col { flex: 1; }
+  .two-col .col-narrow { flex: 0 0 220px; }
+
+  /* ── Hypothesis list (compact) ── */
+  .hyp-list {
+    list-style: none; width: 100%;
+  }
+  .hyp-list li {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.4vh 0;
+    font-size: clamp(0.72rem, 0.98vw, 0.88rem);
+    line-height: 1.5; color: var(--navy);
+  }
+
+  /* ── Small caps label ── */
+  .sc-label {
+    font-size: clamp(0.6rem, 0.75vw, 0.7rem);
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--warm-gray); margin-bottom: 0.5vh;
+  }
+
+  /* ── Pyramid visual ── */
+  .pyramid {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0.5vh; max-width: 700px; width: 100%; margin-top: 1.5vh;
+  }
+  .pyramid-row {
+    display: flex; align-items: center; gap: 1vw; width: 100%;
+  }
+  .pyramid-box {
+    border-radius: 8px; padding: 1vh 1.5vw;
+    font-weight: 600; font-size: clamp(0.72rem, 0.95vw, 0.85rem);
+    text-align: center; color: var(--white);
+  }
+  .pyramid-label {
+    font-size: clamp(0.65rem, 0.82vw, 0.75rem);
+    color: var(--warm-gray); flex: 1; text-align: left;
+    font-style: italic;
+  }
+
+  /* ── Branding + counter ── */
+  .brand {
+    position: absolute; bottom: 2vh; right: 3vw;
+    font-size: clamp(0.65rem, 0.9vw, 0.8rem);
+    font-weight: 500; color: var(--warm-gray);
+    letter-spacing: 0.06em; opacity: 0.5; z-index: 100;
+  }
+
+  .slide-counter {
+    position: absolute; bottom: 2vh; left: 3vw;
+    font-size: clamp(0.65rem, 0.9vw, 0.8rem);
+    font-weight: 500; color: var(--warm-gray);
+    letter-spacing: 0.04em; opacity: 0.5; z-index: 100;
+    transition: opacity 0.6s ease;
+  }
+  .slide-counter.hidden { opacity: 0; }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .slide { padding: 4vh 4vw; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .compare { flex-direction: column; }
+    .card-grid { grid-template-columns: 1fr; }
+    .two-col { flex-direction: column; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+<div class="sidebar" id="sidebar"></div>
+<div class="main-area">
+<div class="deck" id="deck">
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- PROLOGUE                                                   -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+
+  <!-- S1 — Title -->
+  <div class="slide active">
+    <div class="logo fade-in">hrcentral</div>
+    <h1 class="fade-in">Une introduction<br>&agrave; hrcentral</h1>
+    <div class="divider fade-in"></div>
+    <p class="subtitle fade-in">
+      L&rsquo;institution telle qu&rsquo;elle est &mdash; et telle qu&rsquo;elle pourrait &ecirc;tre.
+    </p>
+    <p class="subtitle fade-in" style="margin-top: 2vh; opacity: 0.5; font-size: clamp(0.75rem, 1vw, 0.9rem);">
+      Exemple de travail: VAI &mdash; une universit&eacute; f&eacute;d&eacute;r&eacute;e hypoth&eacute;tique
+    </p>
+  </div>
+
+  <!-- S2 — Le probl&egrave;me -->
+  <div class="slide">
+    <div class="logo fade-in">Le probl&egrave;me</div>
+    <h2 class="fade-in">Ce que les RH centrales ignorent</h2>
+    <div class="flow fade-in">
+      <div class="flow-box filled">SAP&nbsp;SF</div>
+      <div class="flow-arrow">&ne;</div>
+      <div class="flow-box">Excels d&eacute;partementaux</div>
+      <div class="flow-arrow">&ne;</div>
+      <div class="flow-box">Catalogue des cours</div>
+      <div class="flow-arrow">&ne;</div>
+      <div class="flow-box teal-filled">Publications</div>
+    </div>
+    <ul class="impacts fade-in" style="margin-top: 2vh;">
+      <li><span class="bullet red"></span><span>Cinq sources, cinq r&eacute;ponses. Les RH centrales disent une chose; l&rsquo;institut, la clinique, le catalogue des cours et les registres publics en disent chacun une autre.</span></li>
+      <li><span class="bullet amber"></span><span>L&rsquo;&eacute;cart est un <strong>signal</strong>, pas du bruit &mdash; double affectation, &eacute;m&eacute;rites qui enseignent encore, doctorants sans contrat, professeurs au-del&agrave; de 100% ETP.</span></li>
+      <li><span class="bullet teal"></span><span>Personnene ne r&eacute;concilie jusqu&rsquo;&agrave; ce que quelqu&rsquo;un demande. L&rsquo;institution ne sait pas vraiment qui y travaille tant que ce n&rsquo;est pas devenu un probl&egrave;me.</span></li>
+    </ul>
+  </div>
+
+  <!-- S3 — What hrcentral Is (and Ce que c&rsquo;estn't) -->
+  <div class="slide">
+    <div class="logo fade-in">Ce que c&rsquo;est</div>
+    <h2 class="fade-in">Ce que hrcentral est (et ce que ce n&rsquo;est pas)</h2>
+    <div class="compare fade-in">
+      <div class="compare-card good">
+        <div class="compare-title">Ce que c&rsquo;est</div>
+        <div class="compare-text">
+          Un <strong>compagnon analytique</strong> de vos syst&egrave;mes RH. R&eacute;concilie les registres centraux, les tableurs d&eacute;partementaux, les catalogues de cours, les plannings cliniques et les flux de subventions en un mod&egrave;le de v&eacute;rit&eacute; <em>temporel et conscient de la gouvernance</em>.<br><br>
+          Chaque divergence a un nom, un signal et une ligne source.
+        </div>
+      </div>
+      <div class="compare-card warn">
+        <div class="compare-title">Ce que ce n&rsquo;est pas</div>
+        <div class="compare-text">
+          Pas un tableau de bord. Pas un outil BI. Pas un remplacement de SIRH. Pas un syst&egrave;me de paie.<br><br>
+          Il ne <em>poss&egrave;de</em> pas les donn&eacute;es; il <em>pose des questions honn&ecirc;tes</em> aux donn&eacute;es que l&rsquo;institution a d&eacute;j&agrave;.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4 — The Deux piliers -->
+  <div class="slide">
+    <div class="logo fade-in">Deux piliers</div>
+    <h2 class="fade-in">R&eacute;alit&eacute; de la main-d&rsquo;&oelig;uvre + v&eacute;rit&eacute; temporelle</h2>
+    <div class="compare fade-in">
+      <div class="compare-card engine">
+        <div class="compare-title">R&eacute;alit&eacute; de la main-d&rsquo;&oelig;uvre</div>
+        <div class="compare-text">
+          Des personnes issues de toutes les sources &mdash; RH centrale, cliniques, cours, subventions &mdash; r&eacute;concili&eacute;es en une seule <strong>Personnene</strong>.<br><br>
+          Ce que les donn&eacute;es <em>montrent</em>, pas ce qu&rsquo;un seul syst&egrave;me <em>pr&eacute;tend</em>.
+        </div>
+      </div>
+      <div class="compare-card domain">
+        <div class="compare-title">V&eacute;rit&eacute; temporelle</div>
+        <div class="compare-text">
+          Ce qui &eacute;tait vrai, quand, selon qui &mdash; une <strong>vue consciente de la gouvernance</strong> de l&rsquo;institution dans le temps.<br><br>
+          Et de l&agrave;, la question autour de laquelle ce produit est construit: <em>et si&hellip;?</em>
+        </div>
+      </div>
+    </div>
+    <div class="callout teal fade-in">
+      Le produit tout entier s&rsquo;organise autour de deux questions: <em>qui est ici</em>, et <em>depuis quand</em>.
+    </div>
+  </div>
+
+  <!-- S5 — Breathing -->
+  <div class="slide breathing">
+    <div class="logo fade-in" style="opacity: 0.3;">hrcentral</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- ACT I: THE DATA FOUNDATION                                 -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+
+  <!-- S6 — Section: Le socle de donn&eacute;es -->
+  <div class="slide section-slide">
+    <div class="logo fade-in">Acte I</div>
+    <h2 class="fade-in">Le socle de donn&eacute;es</h2>
+    <div class="divider fade-in"></div>
+    <p class="subtitle fade-in">Tout ing&eacute;rer. Ne rien juger. Puis tout valider.</p>
+  </div>
+
+  <!-- S7 — Bronze / Argent / Or -->
+  <div class="slide">
+    <div class="logo fade-in">M&eacute;daillon</div>
+    <h2 class="fade-in">Bronze / Argent / Or</h2>
+    <div class="flow fade-in">
+      <div class="flow-box">fichiers CSV</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box filled"><strong>Bronze</strong><br><small>admission</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box teal-filled"><strong>Silver</strong><br><small>validation</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box" style="border-color: var(--amber); border-width: 3px;"><strong>Gold</strong><br><small>contrat</small></div>
+    </div>
+    <ul class="impacts fade-in" style="margin-top: 2vh;">
+      <li><span class="bullet indigo"></span><span><strong>Bronze</strong> &mdash; Chaque ligne de chaque CSV, exactement telle qu&rsquo;elle arrive. Aucune transformation.</span></li>
+      <li><span class="bullet teal"></span><span><strong>Argent</strong> &mdash; Chaque ligne valid&eacute;e et marqu&eacute;e. Les lignes invalides ne sont jamais silencieusement ignor&eacute;es.</span></li>
+      <li><span class="bullet amber"></span><span><strong>Or</strong> &mdash; Lignes valides uniquement. Sch&eacute;ma versionn&eacute;. La surface API pour toute l&rsquo;analyse en aval.</span></li>
+    </ul>
+  </div>
+
+  <!-- S8 — Source-System Agnostic -->
+  <div class="slide">
+    <div class="logo fade-in">Syst&egrave;mes sources</div>
+    <h2 class="fade-in">Plusieurs sources, une personne</h2>
+    <div class="card-grid fade-in" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="card">
+        <div class="card-title">SAP SuccessFactors</div>
+        <div class="card-desc">RH centrale<br><code style="font-size: 0.85em;">userid</code></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Excels d&eacute;partementaux</div>
+        <div class="card-desc">Rosters par institut<br><code style="font-size: 0.85em;">staff_no</code></div>
+      </div>
+      <div class="card">
+        <div class="card-title">ORCID / Wikidata / ROR</div>
+        <div class="card-desc">Flux d&rsquo;identit&eacute; publics<br><code style="font-size: 0.85em;">orcid_id</code></div>
+      </div>
+    </div>
+    <div class="callout info fade-in">
+      SuccessFactors les appelle <code>userid</code>. L&rsquo;Excel d&rsquo;institut les appelle <code>staff_no</code>. ORCID les appelle <code>orcid_id</code>.<br>
+      Tous deviennent <strong>person_id</strong>. Traduire une fois, &agrave; la fronti&egrave;re. &Agrave; partir d&rsquo;Argent, aucun mod&egrave;le ne sait de quelle source proviennent les donn&eacute;es.
+    </div>
+  </div>
+
+  <!-- S9 — Entit&eacute;s centrales -->
+  <div class="slide">
+    <div class="logo fade-in">Contrat Or</div>
+    <h2 class="fade-in">Entit&eacute;s centrales</h2>
+    <div class="card-grid fade-in" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="card">
+        <div class="card-title">Personne</div>
+        <div class="card-desc">Un humain, r&eacute;concili&eacute; entre les sources</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Unit&eacute;Org</div>
+        <div class="card-desc">Facult&eacute; / institut / clinique</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Poste</div>
+        <div class="card-desc">Une d&eacute;finition de r&ocirc;le</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Affectation</div>
+        <div class="card-desc">Personnene &times; Poste dans le temps</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Contrat</div>
+        <div class="card-desc">Conditions d&rsquo;emploi, ETP</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Cohorte</div>
+        <div class="card-desc">Un cours ou une classe</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Projet</div>
+        <div class="card-desc">Subvention / projet de recherche</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Publication</div>
+        <div class="card-desc">R&eacute;sultat de recherche, avec affiliation</div>
+      </div>
+    </div>
+    <p class="subtitle fade-in" style="margin-top: 1.5vh;">
+      Le sch&eacute;ma canonique. Agnostique du syst&egrave;me source. Pseudonymis&eacute;. Chaque signal op&egrave;re sur ces entit&eacute;s.
+    </p>
+  </div>
+
+  <!-- S11 — Pas de filtrage silencieux -->
+  <div class="slide">
+    <div class="logo fade-in">Principe central</div>
+    <h2 class="fade-in">Pas de filtrage silencieux</h2>
+    <div class="compare fade-in">
+      <div class="compare-card warn">
+        <div class="compare-title">Approche traditionnelle</div>
+        <div class="compare-text">
+          &Eacute;carter les lignes qui ne correspondent pas. &laquo;&nbsp;98% r&eacute;concili&eacute;s&nbsp;&raquo; dans le rapport.<br><br>
+          <strong>Personnene ne pose la question des 2%.</strong>
+        </div>
+      </div>
+      <div class="compare-card good">
+        <div class="compare-title">Approche hrcentral</div>
+        <div class="compare-text">
+          Marquer chaque ligne: <code>is_valid</code> + <code>invalid_reason</code>.<br>
+          Les lignes invalides restent visibles.<br><br>
+          <strong>La qualit&eacute; des donn&eacute;es devient un r&eacute;sultat, pas une note de bas de page.</strong>
+        </div>
+      </div>
+    </div>
+    <div class="callout warn fade-in">
+      Les 2% sont rarement al&eacute;atoires &mdash; ce sont les doubles affectations, les contrats expir&eacute;s qui enseignent encore, les personnes que le syst&egrave;me n&rsquo;arrive pas &agrave; r&eacute;soudre. <strong>C&rsquo;est cela, le signal.</strong>
+    </div>
+  </div>
+
+  <!-- S12 — Or = le contrat produit -->
+  <div class="slide">
+    <div class="logo fade-in">Contrat</div>
+    <h2 class="fade-in">Or = le contrat produit</h2>
+    <div class="flow fade-in">
+      <div class="flow-box filled">gold_contrat.v1.json</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box">Signaux</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box">JinDesk</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box teal-filled">Rapports</div>
+    </div>
+    <ul class="impacts fade-in" style="margin-top: 2vh;">
+      <li><span class="bullet teal"></span><span>L&rsquo;Or a un <strong>contrat de sch&eacute;ma JSON versionn&eacute;</strong>. Chaque consommateur en aval code contre celui-ci.</span></li>
+      <li><span class="bullet indigo"></span><span>Signaux, JinDesk, tableaux de bord &mdash; tous r&eacute;f&eacute;rencent Or, jamais les couches internes.</span></li>
+      <li><span class="bullet amber"></span><span><strong>Les responsabilit&eacute;s des couches ne doivent pas fuir.</strong> Bronze = structure. Argent = v&eacute;rit&eacute; m&eacute;tier. Or = consommation.</span></li>
+    </ul>
+  </div>
+
+  <!-- S13 — Breathing -->
+  <div class="slide breathing">
+    <div class="logo fade-in" style="opacity: 0.3;">hrcentral</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- ACT II: THE jinflow                                        -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+
+  <!-- S14 — Section: Le jinflow -->
+  <div class="slide section-slide">
+    <div class="logo fade-in">Acte II</div>
+    <h2 class="fade-in">Le jinflow</h2>
+    <div class="divider fade-in"></div>
+    <p class="subtitle fade-in">Cinq noms. Un centre. La forme que prend chaque mouvement analytique.</p>
+  </div>
+
+  <!-- S15 — Five names diamond -->
+  <div class="slide">
+    <div class="logo fade-in">Cinq noms</div>
+    <h2 class="fade-in">Observations &middot; Knowledge &middot; Data &middot; Understanding &middot; Progress</h2>
+    <div class="card-grid fade-in" style="grid-template-columns: repeat(5, 1fr); max-width: 1080px; margin-top: 1vh;">
+      <div class="card" style="border-top: 3px solid var(--amber);">
+        <div class="card-title">Observations</div>
+        <div class="card-desc">Ce que nous remarquons</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--indigo);">
+        <div class="card-title">Knowledge</div>
+        <div class="card-desc">Ce que nous savons</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--purple);">
+        <div class="card-title">Data</div>
+        <div class="card-desc">Ce que disent les donn&eacute;es</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--teal); background: var(--cyan-soft);">
+        <div class="card-title">Understanding</div>
+        <div class="card-desc">L&agrave; o&ugrave; les trois s&rsquo;accordent</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--green);">
+        <div class="card-title">Progress</div>
+        <div class="card-desc">Ce que nous ferons</div>
+      </div>
+    </div>
+    <div class="callout teal fade-in" style="margin-top: 1.5vh;">
+      Trois affluents, un centre, un bras vers l&rsquo;avant. Les Observations sont ce que les personnes remarquent&nbsp;; le Knowledge, c&rsquo;est le Subject Matter avec les th&egrave;ses et verdicts qu&rsquo;apporte un pack&nbsp;; les Data, ce que trouvent les signaux. L&rsquo;<strong>Understanding</strong> est l&agrave; o&ugrave; les trois s&rsquo;accordent, et le Progress en d&eacute;coule. <em>Retirez-en un et la forme s&rsquo;effondre.</em>
+    </div>
+  </div>
+
+  <!-- S16 — Data: Signaux -->
+  <div class="slide">
+    <div class="logo fade-in">Data &middot; Niveau 1</div>
+    <h2 class="fade-in">Signaux</h2>
+    <p class="subtitle fade-in" style="margin-bottom: 1vh;">Une observation typ&eacute;e avec polarit&eacute;, score, direction et impact. D&eacute;tecte un motif sp&eacute;cifique dans les donn&eacute;es Or.</p>
+    <div class="stats fade-in">
+      <div class="stat">
+        <div class="stat-num">5</div>
+        <div class="stat-label">types de base<br><small>quantity &middot; currency &middot; time &middot; category &middot; flag</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">YAML</div>
+        <div class="stat-label">d&eacute;clar&eacute;, non cod&eacute;</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">16</div>
+        <div class="stat-label">signaux dans le pack<br><small>avec 9 th&egrave;ses et 13 verdicts au-dessus</small></div>
+      </div>
+    </div>
+    <div class="callout info fade-in">
+      Chaque signal produit: <code>finding_id</code>, <code>severity</code>, <code>entity_type</code>, <code>entity_id</code>, <code>score</code>, <code>impact</code>, <code>evidence</code>.<br>
+      Chaque signal est <strong>d&eacute;clar&eacute; en YAML</strong>, versionn&eacute;, calibrable et auditable.
+    </div>
+  </div>
+
+  <!-- S17 — Data: Perspectives -->
+  <div class="slide">
+    <div class="logo fade-in">Data &middot; Niveau 1,5</div>
+    <h2 class="fade-in">Perspectives</h2>
+    <p class="subtitle fade-in" style="margin-bottom: 1vh;">Une lentille nomm&eacute;e qui agr&egrave;ge les r&eacute;sultats de plusieurs signaux en vues au niveau de l&rsquo;entit&eacute;.</p>
+    <div class="card-grid fade-in" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+      <div class="card">
+        <div class="card-title">Sant&eacute; de la personne</div>
+        <div class="card-desc">Tous les signaux signalant cette personne, not&eacute;s ensemble</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Visibilit&eacute; de la main-d&rsquo;&oelig;uvre</div>
+        <div class="card-desc">O&ugrave; les RH centrales divergent de la r&eacute;alit&eacute; op&eacute;rationnelle</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Coh&eacute;rence ETP</div>
+        <div class="card-desc">Somme des affectations vs ETP contrat&eacute;</div>
+      </div>
+      <div class="card">
+        <div class="card-title">D&eacute;rive d&rsquo;affiliation</div>
+        <div class="card-desc">Registre de publications vs registre RH</div>
+      </div>
+    </div>
+    <p class="subtitle fade-in" style="margin-top: 1.5vh;">
+      Une personne signal&eacute;e par <span class="highlight">3 signaux</span> dont un critique &ne; une personne signal&eacute;e par 1 signal de faible s&eacute;v&eacute;rit&eacute;. Les perspectives capturent cela.
+    </p>
+  </div>
+
+  <!-- S18 — Knowledge: Th&egrave;ses -->
+  <div class="slide">
+    <div class="logo fade-in">Knowledge &middot; Niveau 2</div>
+    <h2 class="fade-in">Th&egrave;ses</h2>
+    <p class="subtitle fade-in" style="margin-bottom: 1vh;">Questions m&eacute;tier en langue naturelle, &eacute;valu&eacute;es par rapport aux preuves des signaux.</p>
+    <div class="two-col fade-in">
+      <div class="col">
+        <ul class="hyp-list">
+          <li><span class="badge badge-financial">WORK</span> Les RH centrales savent-elles qui travaille r&eacute;ellement ici?</li>
+          <li><span class="badge badge-data">OVER</span> Des personnes sont-elles affect&eacute;es au-del&agrave; de 100% ETP?</li>
+          <li><span class="badge badge-compliance">DUAL</span> Les doubles affectations sont-elles gouvern&eacute;es et visibles?</li>
+          <li><span class="badge badge-data">EMER</span> Les &eacute;m&eacute;rites qui enseignent encore sont-ils bien suivis?</li>
+          <li><span class="badge badge-operational">DOCT</span> Les doctorants ont-ils les contrats qu&rsquo;ils devraient avoir?</li>
+          <li><span class="badge badge-financial">GRAN</span> Le personnel financ&eacute; par subvention appara&icirc;t-il dans les bonnes Unit&eacute;sOrg?</li>
+          <li><span class="badge badge-data">PUBA</span> Notre registre de publications correspond-il &agrave; notre registre RH?</li>
+        </ul>
+      </div>
+      <div class="col-narrow" style="padding-top: 0.5vh;">
+        <div class="stat" style="margin-bottom: 1.5vh;">
+          <div class="stat-num" style="font-size: clamp(1.2rem, 2vw, 1.8rem);">4</div>
+          <div class="stat-label">statuts<br><small>confirm&eacute; &middot; plausible &middot; non observ&eacute; &middot; insuffisant</small></div>
+        </div>
+        <div class="callout info" style="font-size: clamp(0.68rem, 0.85vw, 0.78rem); padding: 1vh 1vw;">
+          M&ecirc;mes th&egrave;ses entre institutions. M&ecirc;me question, donn&eacute;es diff&eacute;rentes, statut diff&eacute;rent.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S19 — Knowledge: Verdicts -->
+  <div class="slide">
+    <div class="logo fade-in">Knowledge &middot; Niveau 3</div>
+    <h2 class="fade-in">Verdicts</h2>
+    <p class="subtitle fade-in" style="margin-bottom: 1vh;">Pourquoi une th&egrave;se confirm&eacute;e est-elle vraie? Jugements structur&eacute;s sur les causes profondes avec confiance et recommandation.</p>
+    <table class="data-table fade-in" style="max-width: 800px;">
+      <thead>
+        <tr><th>Cat&eacute;gorie</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>process_failure</code></td><td>Processus m&eacute;tier rompu ou incomplet</td></tr>
+        <tr><td><code>system_failure</code></td><td>Dysfonctionnement du syst&egrave;me IT ou lacune d&rsquo;int&eacute;gration</td></tr>
+        <tr><td><code>data_quality</code></td><td>Donn&eacute;es de r&eacute;f&eacute;rence p&eacute;rim&eacute;es, manquantes ou incoh&eacute;rentes</td></tr>
+        <tr><td><code>behavioral</code></td><td>Mod&egrave;les de comportement humain (contournements, &eacute;tapes saut&eacute;es)</td></tr>
+        <tr><td><code>structural</code></td><td>D&eacute;salignement organisationnel ou contratuel</td></tr>
+        <tr><td><code>external</code></td><td>Facteurs externes (r&eacute;glementaire, fournisseur)</td></tr>
+      </tbody>
+    </table>
+    <p class="subtitle fade-in" style="margin-top: 1.5vh;">
+      Chaque verdict produit: cause profonde + confiance + explication + recommandation en <span class="highlight">EN / DE / FR / IT</span>.
+    </p>
+  </div>
+
+  <!-- S20 — Progr&egrave;s: Suggestion → Simulation -->
+  <div class="slide">
+    <div class="logo fade-in">Progr&egrave;s</div>
+    <h2 class="fade-in">De la Compr&eacute;hension au changement</h2>
+    <p class="subtitle fade-in" style="margin-bottom: 1.5vh;">La v&eacute;rit&eacute; est test&eacute;e avant d&rsquo;agir. Sense 19 nomme les quatre &eacute;tapes.</p>
+    <div class="flow fade-in">
+      <div class="flow-box teal-filled">Suggestion</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box teal-filled">Intervention</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box teal-filled">Sc&eacute;nario</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box" style="border-color: var(--green); border-width: 3px;"><strong>Simulation</strong></div>
+    </div>
+    <ul class="impacts fade-in" style="margin-top: 1.5vh;">
+      <li><span class="bullet teal"></span><span><strong>Suggestion</strong> &mdash; la recommandation lisible par l&rsquo;humain qui voyage dans la prose d&rsquo;un verdict.</span></li>
+      <li><span class="bullet indigo"></span><span><strong>Intervention</strong> &mdash; cette suggestion comme modification d&eacute;terministe. Typ&eacute;e, port&eacute;e, r&eacute;versible.</span></li>
+      <li><span class="bullet purple"></span><span><strong>Sc&eacute;nario</strong> &mdash; une copie d&eacute;riv&eacute;e du cadre analytique avec l&rsquo;Intervention appliqu&eacute;e.</span></li>
+      <li><span class="bullet green"></span><span><strong>Simulation</strong> &mdash; le delta c&ocirc;te &agrave; c&ocirc;te par rapport &agrave; la r&eacute;f&eacute;rence. Le saut dans le vide devient un pas mesur&eacute;.</span></li>
+    </ul>
+  </div>
+
+  <!-- S21 — Walking Through an Example: Marco Bianchi -->
+  <div class="slide">
+    <div class="logo fade-in">Exemple de travail</div>
+    <h2 class="fade-in">Marco Bianchi &mdash; ETP au-del&agrave; de 1,0</h2>
+    <p class="sc-label fade-in">Une double affectation &agrave; la Facult&eacute; de m&eacute;decine de VAI, f&eacute;d&eacute;r&eacute;e avec VAIH</p>
+    <ol class="action-list fade-in">
+      <li>
+        <span class="action-num teal">1</span>
+        <span><strong>Signal</strong> &mdash; <code>signal_overload_risk</code> se d&eacute;clenche pour Marco. SAP indique 70% Facult&eacute; de m&eacute;decine; le roster VAIH indique 100% m&eacute;decin-chef de m&eacute;decine interne. <strong>Somme ETP &gt; 1,0.</strong></span>
+      </li>
+      <li>
+        <span class="action-num teal">2</span>
+        <span><strong>Perspective</strong> &mdash; <code>perspective_workforce_visibility</code> agr&egrave;ge les signaux sur toutes les Personnenes de VAI; Marco obtient un score &eacute;lev&eacute;.</span>
+      </li>
+      <li>
+        <span class="action-num teal">3</span>
+        <span><strong>Th&egrave;se</strong> &mdash; <span class="badge badge-compliance">DUAL</span> &laquo;&nbsp;Les doubles affectations sont-elles gouvern&eacute;es et visibles&nbsp;?&raquo; &rarr; <span class="badge badge-confirmed">Confirm&eacute;e</span> pour VAI.</span>
+      </li>
+      <li>
+        <span class="action-num teal">4</span>
+        <span><strong>Verdict</strong> &mdash; <code>verdict_dual_appointment_governance_gap</code> &rarr; <em>structurel</em>. La f&eacute;d&eacute;ration n&rsquo;a jamais &eacute;crit comment compter l&rsquo;ETP clinique pour les professeurs de Facult&eacute;.</span>
+      </li>
+      <li>
+        <span class="action-num teal">5</span>
+        <span><strong>Knowledge</strong> (Subject Matter) &mdash; &laquo;&nbsp;Dans VAIH, m&eacute;decin-chef est toujours enregistr&eacute; comme 100% ind&eacute;pendamment de l&rsquo;ETP acad&eacute;mique&nbsp;&raquo; &mdash; une d&eacute;claration de la contr&ocirc;leuse de VAIH, qui <em>contraint la prose du verdict</em>: ce n&rsquo;est pas une erreur de paie; c&rsquo;est une convention de comptage que personne n&rsquo;a accept&eacute;e.</span>
+      </li>
+      <li>
+        <span class="action-num teal">6</span>
+        <span><strong>Progr&egrave;s</strong> &mdash; <em>Suggestion</em>: r&eacute;diger une r&egrave;gle ETP de f&eacute;d&eacute;ration. <em>Sc&eacute;nario</em>: appliquer la r&egrave;gle, recompter. <em>Simulation</em>: 17 personnes en double affectation se r&eacute;solvent proprement; 3 r&eacute;v&egrave;lent une v&eacute;ritable surcharge.</span>
+      </li>
+    </ol>
+    <p class="subtitle fade-in" style="margin-top: 1.5vh;">
+      Du sympt&ocirc;me &agrave; la recommandation <em>test&eacute;e</em>. Chaque &eacute;tape tra&ccedil;able, chaque &eacute;tape sign&eacute;e.
+    </p>
+  </div>
+
+  <!-- S22 — Quadrilingue par d&eacute;faut -->
+  <div class="slide">
+    <div class="logo fade-in">Langues</div>
+    <h2 class="fade-in">Quadrilingue par d&eacute;faut</h2>
+    <div class="card-grid fade-in" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="card">
+        <div class="card-title">English</div>
+        <div class="card-desc">Th&egrave;ses, r&eacute;sultats,<br>verdicts, recommandations</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Deutsch</div>
+        <div class="card-desc">Thesen, Befunde,<br>Verdikte, Empfehlungen</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Fran&ccedil;ais</div>
+        <div class="card-desc">Th&egrave;ses, r&eacute;sultats,<br>verdicts, recommandations</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Italiano</div>
+        <div class="card-desc">Tesi, risultati,<br>verdetti, raccomandazioni</div>
+      </div>
+    </div>
+    <ul class="impacts fade-in" style="margin-top: 2vh;">
+      <li><span class="bullet teal"></span><span>Chaque interpr&eacute;tation de r&eacute;sultat, &eacute;nonc&eacute; de th&egrave;se, explication de verdict et recommandation en <strong>EN / DE / FR / IT</strong>.</span></li>
+      <li><span class="bullet indigo"></span><span>JinDesk prend en charge le <strong>changement de locale</strong>. Rapports PDF g&eacute;n&eacute;r&eacute;s par langue.</span></li>
+      <li><span class="bullet green"></span><span>Pas une couche de traduction. <strong>Quadrilingue d&egrave;s le premier jour</strong> &mdash; con&ccedil;u pour les institutions suisses f&eacute;d&eacute;r&eacute;es o&ugrave; quatre langues voyagent ensemble.</span></li>
+    </ul>
+  </div>
+
+  <!-- S23 — Breathing -->
+  <div class="slide breathing">
+    <div class="logo fade-in" style="opacity: 0.3;">hrcentral</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- ACT III: THE MINDSET                                       -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+
+  <!-- S24 — Section: L&rsquo;&eacute;tat d&rsquo;esprit -->
+  <div class="slide section-slide">
+    <div class="logo fade-in">Acte III</div>
+    <h2 class="fade-in">L&rsquo;&eacute;tat d&rsquo;esprit</h2>
+    <div class="divider fade-in"></div>
+    <p class="subtitle fade-in">La discipline d&rsquo;ing&eacute;nierie qui rend les r&eacute;sultats dignes de confiance</p>
+  </div>
+
+  <!-- S25 — Sept principes -->
+  <div class="slide">
+    <div class="logo fade-in">Principes</div>
+    <h2 class="fade-in">Sept principes</h2>
+    <ul class="impacts fade-in">
+      <li><span class="bullet teal"></span><span><strong>Pas de filtrage silencieux</strong> &mdash; les lignes invalides sont marqu&eacute;es, non abandonn&eacute;es</span></li>
+      <li><span class="bullet teal"></span><span><strong>La qualit&eacute; est interrogeable</strong> &mdash; la qualit&eacute; des donn&eacute;es est un r&eacute;sultat, pas une note de bas de page</span></li>
+      <li><span class="bullet teal"></span><span><strong>Chaque chiffre est tra&ccedil;able</strong> &mdash; r&eacute;sultat &rarr; signal &rarr; entit&eacute; &rarr; ligne source</span></li>
+      <li><span class="bullet teal"></span><span><strong>R&eacute;sultats, pas opinions</strong> &mdash; s&eacute;v&eacute;rit&eacute; et impact, pas &laquo;&nbsp;bon&nbsp;&raquo; ou &laquo;&nbsp;mauvais&nbsp;&raquo;</span></li>
+      <li><span class="bullet teal"></span><span><strong>Les responsabilit&eacute;s des couches ne doivent pas fuir</strong> &mdash; Bronze / Argent / Or ont chacun une t&acirc;che</span></li>
+      <li><span class="bullet teal"></span><span><strong>L&rsquo;Or est le contrat produit</strong> &mdash; tout en aval code contre l&rsquo;Or</span></li>
+      <li><span class="bullet teal"></span><span><strong>Confidentialit&eacute; d&egrave;s la conception</strong> &mdash; tous les identifiants de Personnene sont des jetons pseudonymis&eacute;s</span></li>
+    </ul>
+  </div>
+
+  <!-- S26 — Signaux auditables -->
+  <div class="slide">
+    <div class="logo fade-in">Auditabilit&eacute;</div>
+    <h2 class="fade-in">Signaux auditables</h2>
+    <div class="flow fade-in">
+      <div class="flow-box">signals/*.yaml</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box filled">signalcompile.py</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box teal-filled">dbt SQL</div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-box">R&eacute;sultats</div>
+    </div>
+    <ul class="impacts fade-in" style="margin-top: 2vh;">
+      <li><span class="bullet teal"></span><span>D&eacute;clar&eacute; en YAML, versionn&eacute;, compil&eacute; en SQL.</span></li>
+      <li><span class="bullet indigo"></span><span>Chaque signal a: <code>signal_id</code>, <code>version</code>, question claire, type d&eacute;clar&eacute;, donn&eacute;es de calibrage.</span></li>
+      <li><span class="bullet green"></span><span>Cinq types de base selon Sense 14.2: <em>quantity</em>, <em>currency</em>, <em>time</em>, <em>category</em>, <em>flag</em> &mdash; ancr&eacute;s dans UCUM, ISO 4217, ISO 8601, ISO 80000.</span></li>
+    </ul>
+    <div class="callout info fade-in">
+      Un auditeur peut lire la d&eacute;finition du signal, comprendre ce qu&rsquo;elle v&eacute;rifie, v&eacute;rifier le SQL et tracer chaque r&eacute;sultat jusqu&rsquo;aux donn&eacute;es source.
+    </div>
+  </div>
+
+  <!-- S27 — Calibr&eacute;, pas seulement test&eacute; -->
+  <div class="slide">
+    <div class="logo fade-in">Calibrage</div>
+    <h2 class="fade-in">Calibr&eacute;, pas seulement test&eacute;</h2>
+    <div class="compare fade-in">
+      <div class="compare-card engine">
+        <div class="compare-title">VAI &mdash; le tenant synth&eacute;tique</div>
+        <div class="compare-text">
+          <strong>~30 000 &eacute;tudiants, ~8 000 personnels</strong>.<br>
+          Dix-huit personnages nomm&eacute;s avec des divergences faites &agrave; la main.<br>
+          Population statistique autour d&rsquo;eux &mdash; d&eacute;terministe, stable selon la graine.<br><br>
+          Mesure pr&eacute;cision / rappel par rapport &agrave; des <strong>divergences connues</strong>.
+        </div>
+      </div>
+      <div class="compare-card good">
+        <div class="compare-title">Futurs engagements r&eacute;els</div>
+        <div class="compare-text">
+          La m&ecirc;me architecture qui g&egrave;re VAI g&egrave;re une institution f&eacute;d&eacute;r&eacute;e r&eacute;elle le jour o&ugrave; un engagement r&eacute;el commence.<br><br>
+          Ce que VAI prouve sur un paysage de sources sauvage, les vraies donn&eacute;es le prouvent sur les vraies cons&eacute;quences.
+        </div>
+      </div>
+    </div>
+    <div class="callout teal fade-in">
+      VAI prouve que les signaux <em>peuvent</em> trouver des divergences. Les vraies donn&eacute;es prouveront qu&rsquo;ils le <em>font</em>.
+    </div>
+  </div>
+
+  <!-- S28 — L&rsquo;Explorer -->
+  <div class="slide">
+    <div class="logo fade-in">JinDesk</div>
+    <h2 class="fade-in">JinDesk</h2>
+    <p class="subtitle fade-in" style="margin-bottom: 1vh;">Pas un tableau de bord. Un outil d&rsquo;enqu&ecirc;te.</p>
+    <ul class="impacts fade-in">
+      <li><span class="bullet teal"></span><span><strong>Entit&eacute;s pilot&eacute;es par les donn&eacute;es</strong> &mdash; d&eacute;couvre automatiquement Personnenes, Unit&eacute;sOrg, Affectations depuis le sch&eacute;ma, sans codage en dur</span></li>
+      <li><span class="bullet indigo"></span><span><strong>Catalogue des r&eacute;sultats</strong> &mdash; parcourir tous les r&eacute;sultats avec interpr&eacute;tation quadrilingue</span></li>
+      <li><span class="bullet green"></span><span><strong>Pages de d&eacute;tail d&rsquo;entit&eacute;</strong> &mdash; explorer toute Personnene, Unit&eacute;Org ou Projet avec faits et historique associ&eacute;s</span></li>
+      <li><span class="bullet purple"></span><span><strong>Navigateur de taxonomies</strong> &mdash; hi&eacute;rarchies d&rsquo;Unit&eacute;sOrg, taxonomies de r&ocirc;les, catalogues de cours</span></li>
+      <li><span class="bullet amber"></span><span><strong>Forer partout</strong> &mdash; th&egrave;se &rarr; cha&icirc;ne de preuves &rarr; signaux &rarr; r&eacute;sultats &rarr; la Personnene concern&eacute;e</span></li>
+    </ul>
+    <div class="callout info fade-in">
+      Application SvelteKit. Changement de locale EN / DE / FR / IT. Lit DuckDB en lecture seule &mdash; pas de conflit de verrou avec le build.
+    </div>
+  </div>
+
+  <!-- S29 — Breathing -->
+  <div class="slide breathing">
+    <div class="logo fade-in" style="opacity: 0.3;">hrcentral</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- ACT IV: ARCHITECTURE                                       -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+
+  <!-- S30 — Section: Architecture -->
+  <div class="slide section-slide">
+    <div class="logo fade-in">Acte IV</div>
+    <h2 class="fade-in">Architecture</h2>
+    <div class="divider fade-in"></div>
+    <p class="subtitle fade-in">Technologie moderne. Charpente stable.</p>
+  </div>
+
+  <!-- S31 — La pile -->
+  <div class="slide">
+    <div class="logo fade-in">Pile</div>
+    <h2 class="fade-in">La pile</h2>
+    <div class="card-grid fade-in" style="grid-template-columns: repeat(2, 1fr); max-width: 720px;">
+      <div class="card">
+        <div class="card-title">dbt + DuckDB</div>
+        <div class="card-desc">Pipeline et entrep&ocirc;t<br>En processus, sans serveur</div>
+      </div>
+      <div class="card">
+        <div class="card-title">SvelteKit</div>
+        <div class="card-desc">Application JinDesk<br>Interface d&rsquo;enqu&ecirc;te</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Python</div>
+        <div class="card-desc">Compilateurs, validateurs<br>G&eacute;n&eacute;ration de donn&eacute;es</div>
+      </div>
+      <div class="card">
+        <div class="card-title">YAML + JSON</div>
+        <div class="card-desc">Toute la logique m&eacute;tier<br>D&eacute;clarative</div>
+      </div>
+    </div>
+    <div class="callout teal fade-in">
+      Aucune d&eacute;pendance au cloud. Fonctionne sur un ordinateur portable, derri&egrave;re un tunnel ou dans le cloud &mdash; l&agrave; o&ugrave; les donn&eacute;es ont le droit d&rsquo;&ecirc;tre.
+    </div>
+  </div>
+
+  <!-- S32 — IA en tant qu&rsquo;expert m&eacute;tier -->
+  <div class="slide">
+    <div class="logo fade-in">R&ocirc;le de l&rsquo;IA</div>
+    <h2 class="fade-in">IA en tant qu&rsquo;expert m&eacute;tier</h2>
+    <p class="subtitle fade-in" style="margin-bottom: 1vh;">Ce que l&rsquo;IA a apport&eacute; &agrave; hrcentral:</p>
+    <ul class="impacts fade-in">
+      <li><span class="bullet teal"></span><span><strong>Formats de donn&eacute;es RH</strong> &mdash; sch&eacute;mas SAP SuccessFactors EC, conventions Excel d&eacute;partementales, exports de planning</span></li>
+      <li><span class="bullet indigo"></span><span><strong>Int&eacute;gration des flux publics</strong> &mdash; topologie organisationnelle ROR, identifiants Wikidata, dossiers d&rsquo;auteurs ORCID</span></li>
+      <li><span class="bullet purple"></span><span><strong>S&eacute;mantique de f&eacute;d&eacute;ration</strong> &mdash; doubles affectations, arithm&eacute;tique ETP entre employeurs, protocole &eacute;m&eacute;rita, mod&egrave;les de contrats pour doctorants</span></li>
+    </ul>
+    <div class="callout info fade-in">
+      Pas de longue mission de d&eacute;couverte. Pas de phase d&rsquo;exigences de six mois.<br>
+      L&rsquo;IA a apport&eacute; la connaissance m&eacute;tier. Le cadre l&rsquo;a rendue actionnable.
+    </div>
+    <div class="callout warn fade-in" style="margin-top: 1vh;">
+      L&rsquo;IA est le multiplicateur. Le cadre est la fondation.<br>
+      Sans la charpente, l&rsquo;IA est hallucination. Sans l&rsquo;IA, la charpente prend des ann&eacute;es &agrave; se remplir.
+    </div>
+  </div>
+
+  <!-- S33 — Breathing -->
+  <div class="slide breathing">
+    <div class="logo fade-in" style="opacity: 0.3;">hrcentral</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- ACT V: THE ROAD AHEAD                                      -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+
+  <!-- S34 — Section: La route &agrave; venir -->
+  <div class="slide section-slide">
+    <div class="logo fade-in">Acte V</div>
+    <h2 class="fade-in">La route &agrave; venir</h2>
+    <div class="divider fade-in"></div>
+    <p class="subtitle fade-in">Ce qui est construit. Ce qui suit. O&ugrave; cela va.</p>
+  </div>
+
+  <!-- S35 — What's Construit -->
+  <div class="slide">
+    <div class="logo fade-in">Construit</div>
+    <h2 class="fade-in">Ce qui est construit</h2>
+    <div class="stats fade-in">
+      <div class="stat">
+        <div class="stat-num">VAI</div>
+        <div class="stat-label">premier tenant synth&eacute;tique<br><small>Institutions Acad&eacute;miques de Val d'Oria</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">16</div>
+        <div class="stat-label">entit&eacute;s<br><small>Personne, Unit&eacute;Org, Contrat, Subvention, &hellip;</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">16 &middot; 9 &middot; 13</div>
+        <div class="stat-label">signaux &middot; th&egrave;ses &middot; verdicts<br><small>8 th&egrave;ses sur 9 confirm&eacute;es sur VAI</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">4</div>
+        <div class="stat-label">langues<br><small>EN / DE / FR / IT</small></div>
+      </div>
+    </div>
+    <div class="stats fade-in" style="margin-top: 1vh;">
+      <div class="stat">
+        <div class="stat-num">18</div>
+        <div class="stat-label">casting nomm&eacute;<br><small>signaux qui s&rsquo;y d&eacute;clenchent, sc&eacute;narios qui les r&eacute;f&eacute;rencent</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">~30K</div>
+        <div class="stat-label">&eacute;tudiants synth&eacute;tiques</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">~8K</div>
+        <div class="stat-label">personnel synth&eacute;tique</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num navy">API</div>
+        <div class="stat-label">un second tenant lit<br><small>l&rsquo;API d&rsquo;une plateforme RH, release apr&egrave;s release</small></div>
+      </div>
+    </div>
+    <p class="subtitle fade-in" style="margin-top: 1.5vh;">
+      Une universit&eacute; f&eacute;d&eacute;r&eacute;e de quatre facult&eacute;s, avec VAIH comme h&ocirc;pital f&eacute;d&eacute;r&eacute;. <span class="highlight">Un environnement synth&eacute;tique calibr&eacute; pour ressembler &agrave; une v&eacute;ritable institution suisse f&eacute;d&eacute;r&eacute;e &mdash; sans en &ecirc;tre une en particulier.</span>
+    </p>
+  </div>
+
+  <!-- S36 — What's Prochain -->
+  <div class="slide">
+    <div class="logo fade-in">Prochain</div>
+    <h2 class="fade-in">Ce qui suit</h2>
+    <ol class="action-list fade-in">
+      <li>
+        <span class="action-num teal">1</span>
+        <span><strong>Time Lab</strong> &mdash; le canevas temporel. Ce qui &eacute;tait vrai, quand, selon qui &mdash; avec curseurs, &laquo;&nbsp;et si&nbsp;&raquo; et comparaison c&ocirc;te &agrave; c&ocirc;te.</span>
+      </li>
+      <li>
+        <span class="action-num teal">2</span>
+        <span><strong>Subject Matter &agrave; l&rsquo;&eacute;chelle</strong> &mdash; connaissance institutionnelle captur&eacute;e en Statements + Checks. La r&egrave;gle ETP de f&eacute;d&eacute;ration. La convention du m&eacute;decin-chef. Le mod&egrave;le de contrat des doctorants.</span>
+      </li>
+      <li>
+        <span class="action-num teal">3</span>
+        <span><strong>Progr&egrave;s de bout en bout</strong> &mdash; Suggestion &rarr; Intervention &rarr; Sc&eacute;nario &rarr; Simulation. Ex&eacute;cuter une r&egrave;gle de f&eacute;d&eacute;ration contre VAI et regarder les r&eacute;sultats des verdicts bouger.</span>
+      </li>
+      <li>
+        <span class="action-num amber">4</span>
+        <span><strong>Engagements r&eacute;els</strong> &mdash; la m&ecirc;me architecture qui g&egrave;re VAI g&egrave;re une institution f&eacute;d&eacute;r&eacute;e r&eacute;elle. Un tenant de substitution lit d&eacute;j&agrave; l&rsquo;API d&rsquo;une plateforme RH&nbsp;; le diriger vers la vraie ne change que la connexion.</span>
+      </li>
+      <li>
+        <span class="action-num amber">5</span>
+        <span><strong>L&rsquo;Atelier</strong> (Sense 29) &mdash; &eacute;dition intelligente et consciente de git de l&rsquo;AFS pour les personnes qui maintiennent le cadre analytique.</span>
+      </li>
+      <li>
+        <span class="action-num amber">6</span>
+        <span><strong>Souverainet&eacute; P2P2P</strong> &mdash; vos donn&eacute;es, votre machine, leur navigateur. L&rsquo;institution poss&egrave;de la v&eacute;rit&eacute;; les visiteurs obtiennent une fen&ecirc;tre de requ&ecirc;te, pas une copie.</span>
+      </li>
+    </ol>
+  </div>
+
+  <!-- S37 — Closing -->
+  <div class="slide">
+    <div class="logo fade-in">hrcentral</div>
+    <h1 class="fade-in" style="line-height: 1.3;">VAI est synth&eacute;tique.<br>Votre institution f&eacute;d&eacute;r&eacute;e ne l&rsquo;est pas.</h1>
+    <div class="divider fade-in"></div>
+    <p class="subtitle fade-in">
+      hrcentral ne remplace pas le jugement humain.<br>
+      Il fournit la base de preuves pour celui-ci.
+    </p>
+    <p class="subtitle fade-in" style="margin-top: 2vh;">
+      Chaque r&eacute;sultat est tra&ccedil;able. Chaque signal est auditable.<br>
+      Chaque verdict porte une explication, une confiance et une recommandation. En quatre langues.
+    </p>
+    <p class="subtitle fade-in" style="margin-top: 2vh; opacity: 0.5;">
+      hrcentral &mdash; construit sur jinflow
+    </p>
+  </div>
+
+  <!-- S38 — Breathing (end) -->
+  <div class="slide breathing">
+    <div class="logo fade-in" style="opacity: 0.3;">hrcentral</div>
+  </div>
+
+</div>
+
+<div class="brand">hrcentral</div>
+<div class="slide-counter" id="counter"></div>
+
+</div><!-- /main-area -->
+</div><!-- /layout -->
+
+<script>
+(function() {
+  var slides = Array.from(document.querySelectorAll('.slide'));
+  var sidebar = document.getElementById('sidebar');
+  var counter = document.getElementById('counter');
+  var current = 0;
+
+  var contentTotal = slides.filter(function(s) { return !s.classList.contains('breathing'); }).length;
+
+  var contentNum = 0;
+  slides.forEach(function(slide, i) {
+    var isBreathing = slide.classList.contains('breathing');
+    var isSection = slide.classList.contains('section-slide');
+    if (!isBreathing) contentNum++;
+
+    var thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    if (isBreathing) thumb.classList.add('breathing-thumb');
+    if (isSection) thumb.classList.add('section-thumb');
+    if (i === 0) thumb.classList.add('active');
+
+    var inner = document.createElement('div');
+    inner.className = 'thumb-inner';
+
+    var label = document.createElement('div');
+    label.className = 'thumb-label';
+
+    if (isBreathing) {
+      label.textContent = '\u00b7\u00b7\u00b7';
+    } else {
+      var title = slide.querySelector('h2');
+      var h1 = slide.querySelector('h1');
+      var logo = slide.querySelector('.logo');
+      if (h1) {
+        label.textContent = h1.textContent.trim();
+      } else if (title) {
+        label.textContent = title.textContent.trim();
+      } else if (logo) {
+        label.textContent = logo.textContent.trim();
+      }
+    }
+
+    inner.appendChild(label);
+    thumb.appendChild(inner);
+
+    if (!isBreathing) {
+      var num = document.createElement('div');
+      num.className = 'thumb-num';
+      num.textContent = contentNum;
+      thumb.appendChild(num);
+    }
+
+    thumb.addEventListener('click', function(e) {
+      e.stopPropagation();
+      current = i;
+      show(i);
+    });
+
+    sidebar.appendChild(thumb);
+  });
+
+  var thumbs = Array.from(sidebar.querySelectorAll('.thumb'));
+
+  function updateCounter(index) {
+    if (slides[index].classList.contains('breathing')) {
+      counter.classList.add('hidden'); return;
+    }
+    counter.classList.remove('hidden');
+    var n = 0;
+    for (var j = 0; j <= index; j++) {
+      if (!slides[j].classList.contains('breathing')) n++;
+    }
+    counter.textContent = n + ' / ' + contentTotal;
+  }
+
+  function show(index) {
+    slides.forEach(function(s) { s.classList.remove('active'); });
+    slides[index].classList.add('active');
+    thumbs.forEach(function(t) { t.classList.remove('active'); });
+    thumbs[index].classList.add('active');
+    thumbs[index].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    updateCounter(index);
+  }
+
+  function advance() {
+    current = (current + 1) % slides.length;
+    show(current);
+  }
+
+  function back() {
+    current = (current - 1 + slides.length) % slides.length;
+    show(current);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault(); advance();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault(); back();
+    } else if (e.key === 'Home') {
+      e.preventDefault(); current = 0; show(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); current = slides.length - 1; show(current);
+    }
+  });
+
+  document.querySelector('.main-area').addEventListener('click', function(e) {
+    if (e.target.closest('.sidebar')) return;
+    advance();
+  });
+
+  show(0);
+})();
+</script>
+
+</body>
+</html>
